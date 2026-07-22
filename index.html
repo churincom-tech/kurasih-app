@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b35">
+  <title>くらしマネジメント｜作戦ラボ v0.5</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand"><span class="brand__mark" aria-hidden="true"><img src="favicon.svg" alt=""></span><span><strong>くらしマネジメント</strong><small>作戦ラボ v0.5</small></span></div>
+    <div class="appbar__priorities" data-ui="header-priorities" aria-label="選んだ優先条件"></div>
+    <div class="appbar__tools">
+      <button type="button" class="icon-button" data-action="toggle-sound" aria-label="音を消す" aria-pressed="false"><span data-ui="sound-icon">♪</span></button>
+      <button type="button" class="icon-button" data-action="open-help" aria-label="遊び方を見る">?</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen title-screen" data-screen="TITLE">
+      <div class="title-visual"><img src="assets/generated/title-hero.webp" alt="家族が夕食や片付けを協力して進めているイラスト"></div>
+      <div class="title-panel">
+        <div class="onboarding-step" data-ui="intro-step">
+          <p class="kicker">18:00–20:00 / 6 TURNS</p>
+          <h1>2時間で、家族の<br><em>暮らしを整える</em>ゲーム。</h1>
+          <p class="title-lead">あなたは架空の家族4人の作戦役。夕食や明日の準備を、時間・予算・人・体力を見ながら進めます。</p>
+          <section class="mission-preview">
+            <div><span>今夜のミッション</span><strong>20分ごとに、誰が何をするか決める</strong></div>
+            <p>途中で予定が変わります。全部を完璧にするのではなく、何を大切にして立て直すかがポイントです。</p>
+          </section>
+          <div class="how-grid" aria-label="ゲームの流れ">
+            <article><b>1</b><span><strong>人物と仕事</strong><small>できることや得意を見て組み合わせる</small></span></article>
+            <article><b>2</b><span><strong>作戦理由</strong><small>なぜそうしたかを選んで20分進める</small></span></article>
+            <article><b>3</b><span><strong>結果と立て直し</strong><small>予定変更後も考え直し、最後に比較する</small></span></article>
+          </div>
+          <button type="button" class="button button--primary button--start" data-action="show-priorities">説明を見た。最初の作戦を決める</button>
+        </div>
+        <div class="onboarding-step" data-ui="priority-step" hidden>
+          <p class="kicker">YOUR FIRST STRATEGY</p>
+          <h1>全部を100点にはできない。<br><em>最初の作戦</em>を決めよう。</h1>
+          <p class="title-lead">このゲームで、特に大切にしたいことを2つ選びます。選んだ内容は最後の結果と一緒に振り返ります。</p>
+          <div class="play-reminder"><span>毎ターン</span><strong>人物 → 仕事 → 理由 → 20分進む</strong></div>
+          <div class="priority-intro"><strong>大切にしたいこと</strong><span>4つから2つ選ぶ</span></div>
+          <div class="priority-grid" data-ui="priority-grid"></div>
+          <div class="selection-status" data-ui="priority-status" aria-live="polite">あと2つ選んでください</div>
+          <div class="title-actions"><button type="button" class="button button--ghost" data-action="show-intro">説明に戻る</button><button type="button" class="button button--primary" data-action="start" disabled>この作戦でスタート</button></div>
+          <p class="title-note">追加ミッションは毎回3枚変わります。唯一の正解はありません。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen game-screen" data-screen="GAME" hidden>
+      <div class="clock-panel" aria-label="現在時刻">
+        <div class="clock-now"><span>いま</span><strong data-ui="clock">18:00</strong><small data-ui="turn-label">TURN 1 / 6</small></div>
+        <div class="time-rail" data-ui="time-rail"></div>
+        <div class="resource-strip">
+          <span><small>予算</small><strong><b data-ui="budget">10</b> pt</strong></span>
+          <span><small>食事方法</small><strong data-ui="meal-method">未決定</strong></span>
+          <span><small>追加仕事</small><strong data-ui="bonus-count">0 / 3</strong></span>
+        </div>
+      </div>
+
+      <div class="mission-bar">
+        <div><span class="mission-step" data-ui="mission-step">1</span><p><strong data-ui="instruction">人物を選び、仕事を選ぼう</strong><small data-ui="instruction-detail">迷ったら作戦ヒントで比べられます</small></p></div>
+        <button type="button" class="info-button" data-action="open-info"><span>i</span>作戦ヒント <b data-ui="info-used-count">0</b></button>
+      </div>
+
+      <div class="play-board">
+        <section class="house-stage" aria-label="家の仕事盤">
+          <img src="assets/generated/house-board.webp" alt="キッチン、ダイニング、玄関、リビングのある家の断面イラスト">
+          <div class="assignment-stage" data-ui="assignment-stage"></div>
+          <div class="turn-feedback" data-ui="turn-feedback" hidden>
+            <span>20分の結果</span><strong data-ui="feedback-headline"></strong><small data-ui="feedback-detail"></small>
+          </div>
+        </section>
+
+        <section class="task-drawer" aria-label="仕事カード">
+          <div class="task-tabs" role="tablist" aria-label="仕事の種類">
+            <button type="button" role="tab" data-task-tab="required" aria-selected="true">必須</button>
+            <button type="button" role="tab" data-task-tab="bonus" aria-selected="false">追加</button>
+            <button type="button" role="tab" data-task-tab="rest" aria-selected="false">休息</button>
+          </div>
+          <div class="task-list" data-ui="task-list"></div>
+        </section>
+      </div>
+
+      <section class="crew-section" aria-label="人物を選ぶ">
+        <div class="crew-heading"><strong>① 動く人物</strong><small>配置すると次の人物を自動選択／担当中の人物を押すと解除</small></div>
+        <div class="crew-grid" data-ui="crew-grid"></div>
+      </section>
+
+      <section class="decision-dock">
+        <div class="reason-area">
+          <div class="reason-heading"><strong>③ 今回の作戦理由</strong><small>配置の中心にした考えを1つ</small></div>
+          <div class="reason-chips" data-ui="reason-chips"></div>
+        </div>
+        <div class="advance-area">
+          <small data-ui="advance-help">人物・仕事・理由を選ぶと進めます</small>
+          <button type="button" class="advance-button" data-action="advance" disabled><span data-ui="advance-time">18:00 → 18:20</span><strong>20分すすめる</strong></button>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen result-screen" data-screen="RESULT" hidden>
+      <div class="result-hero">
+        <div><p class="kicker">STRATEGY REPORT</p><h1 data-ui="strategy-type">作戦レポート</h1><p>正解の数ではなく、何を大切にして、何を見て、どう変えたか。</p></div>
+        <div class="result-score"><strong data-ui="completed-count">0/6</strong><span>必須ミッション</span></div>
+      </div>
+
+      <div class="result-overview">
+        <section class="radar-card"><h2>作戦の4つの特徴</h2><div class="radar-wrap" data-ui="radar-chart"></div><div class="axis-legend" data-ui="axis-legend"></div></section>
+        <section class="priority-result"><h2>最初に大切にしたこと</h2><div data-ui="priority-result"></div><h3>選んだ食事方法</h3><p data-ui="result-meal-method"></p><h3>追加でできた仕事</h3><p data-ui="optional-result"></p></section>
+      </div>
+
+      <section class="thinking-flow-card"><h2>あなたの思考の道すじ</h2><div class="thinking-flow" data-ui="thinking-flow"></div></section>
+      <section class="timeline-card"><div><h2>誰が・いつ・何を・なぜ</h2><p>6ターンの行動と理由を一度に確認できます。</p></div><div class="action-timeline" data-ui="action-timeline"></div></section>
+
+      <div class="result-lower">
+        <section class="reason-chart-card"><h2>判断理由のバランス</h2><div class="reason-visual"><div class="reason-donut" data-ui="reason-donut"></div><div data-ui="reason-legend"></div></div></section>
+        <section class="alternative-card"><h2>次は、何を変えて試す？</h2><p>今の作戦と比べたい別案を1つ選びます。</p><div class="alternative-list" data-ui="alternative-list"></div><div class="alternative-status" data-ui="alternative-status" aria-live="polite">別案を1つ選ぶと振り返りに進めます</div></section>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="button button--primary" data-action="open-reflection">自分の結果を振り返る</button>
+        <button type="button" class="button button--ghost" data-action="restart">別の追加仕事でもう一度</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal meal-dialog" data-ui="meal-dialog">
+    <div class="modal__header"><div><p class="kicker">METHOD SELECT</p><h2>夕食は、どう準備する？</h2></div><button type="button" class="close-button" data-action="close-meal" aria-label="閉じる">×</button></div>
+    <p>時間と予算が違います。今の優先条件と比べて選んでください。</p>
+    <div class="method-grid" data-ui="method-grid"></div>
+  </dialog>
+
+  <dialog class="modal info-dialog" data-ui="info-dialog">
+    <div class="modal__header"><div><p class="kicker">STRATEGY HINTS</p><h2>迷ったら、作戦ヒント</h2></div><button type="button" class="close-button" data-action="close-info" aria-label="閉じる">×</button></div>
+    <p><strong>今のゲーム状況を具体的に比べる場所です。</strong>使うヒントを選ぶと、そのターンで何を確かめて判断したかが振り返りレポートに残ります。</p>
+    <div class="info-guide"><b>使い方</b><span>① 迷っていることを選ぶ</span><span>② 今の数値や条件を比べる</span><span>③「このヒントを判断に使う」を押す</span></div>
+    <div class="info-grid" data-ui="info-grid"></div>
+  </dialog>
+
+  <dialog class="modal event-dialog" data-ui="event-dialog">
+    <img src="assets/generated/event-rain-gear.webp" alt="通学鞄、水筒、雨具、傘が玄関に並ぶ場面">
+    <div><p class="kicker">予定外ミッション</p><h2>明日は校外学習！</h2><p><strong>水筒と雨具の準備</strong>が追加されました。さっきまで家の仕事をしていたアオイには急な仕事の連絡。<strong>これから20分</strong>は家の仕事を担当できません。</p><div class="event-rules"><span>NEW　校外学習準備 2ブロック</span><span>CHANGE　アオイ 急な仕事対応</span><span>締切　19:40</span></div><button type="button" class="button button--primary" data-action="close-event">変わった条件で作戦を直す</button></div>
+  </dialog>
+
+  <dialog class="modal reflection-dialog" data-ui="reflection-dialog">
+    <div class="modal__header"><div><p class="kicker">MY REFLECTION</p><h2>自分の作戦を振り返ろう</h2></div><button type="button" class="close-button" data-action="close-reflection" aria-label="閉じる">×</button></div>
+    <p class="reflection-lead">結果の数値と自分の行動を見ながら、考えたことを自分の言葉でまとめます。正解を書く欄ではありません。</p>
+    <div class="reflection-summary" data-ui="reflection-summary"></div>
+    <form class="reflection-form" data-ui="reflection-form" novalidate>
+      <div class="identity-grid"><label>名前（任意）<input type="text" name="studentName" maxlength="30" autocomplete="off"></label><label>組・番号（任意）<input type="text" name="studentCode" maxlength="20" autocomplete="off"></label></div>
+      <label class="reflection-question"><b>1. 結果を見て、うまくいったと思うことは？</b><span>数値や実際の行動を1つ入れて説明しよう。</span><textarea name="success" data-reflection="success" minlength="12" maxlength="180" rows="3" placeholder="例：締切の数値が高かった。最初に…"></textarea><small><span data-count="success">0</span>/180字</small></label>
+      <label class="reflection-question"><b>2. いちばん迷った判断は？ 何を見て、なぜそう決めた？</b><span>人物・仕事・体力・時間・予算・作戦ヒントなどを手がかりに書こう。</span><textarea name="decision" data-reflection="decision" minlength="12" maxlength="180" rows="3" placeholder="例：19時の配置で迷った。残り時間と…"></textarea><small><span data-count="decision">0</span>/180字</small></label>
+      <label class="reflection-question"><b>3. もう一度なら何を変える？ 結果はどう変わると思う？</b><span>選んだ別案と比べ、具体的な改善と予想を書こう。</span><textarea name="improvement" data-reflection="improvement" minlength="12" maxlength="180" rows="3" placeholder="例：次は休息を1回早く入れる。すると…"></textarea><small><span data-count="improvement">0</span>/180字</small></label>
+      <p class="reflection-error" data-ui="reflection-error" role="alert"></p>
+      <div class="reflection-actions"><button type="button" class="button button--primary" data-action="create-report">提出用1枚レポートを作る</button><button type="button" class="button button--ghost" data-action="close-reflection">結果画面に戻る</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal report-dialog" data-ui="report-dialog">
+    <div class="modal__header report-modal-header"><div><p class="kicker">SUBMISSION SHEET</p><h2>提出前の確認</h2></div><button type="button" class="close-button" data-action="close-report" aria-label="閉じる">×</button></div>
+    <article class="submission-sheet" data-ui="submission-sheet"></article>
+    <div class="report-actions"><button type="button" class="button button--primary" data-action="print-report">PDF保存・印刷</button><button type="button" class="button button--ghost" data-action="edit-reflection">書き直す</button><button type="button" class="button button--ghost" data-action="close-report">閉じる</button></div>
+  </dialog>
+
+  <dialog class="modal help-dialog" data-ui="help-dialog">
+    <div class="modal__header"><div><p class="kicker">HOW TO PLAY</p><h2>3つの操作で進みます</h2></div><button type="button" class="close-button" data-action="close-help" aria-label="閉じる">×</button></div>
+    <ol class="help-steps"><li><b>人物</b>を選ぶ</li><li><b>仕事</b>を選ぶ</li><li><b>作戦理由</b>を選んで20分進める</li></ol>
+    <p>迷ったら「作戦ヒント」を開きます。配置後は次の人物が自動で選ばれます。食事は最初に方法を比較します。</p>
+  </dialog>
+
+  <div class="toast" data-ui="toast" aria-live="polite"></div>
+</body>
+</html>
